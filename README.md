@@ -1,5 +1,9 @@
 # Kart-WM for Pinokio
 
+[![Kart-WM gameplay preview](media/kart-preview.webp)](media/kart-cropped.mp4)
+
+[Watch the full 32-second clip with sound](media/kart-cropped.mp4)
+
 [![Install with Pinokio](https://badges.pinokio.co/install.svg)](https://pinokio.co/resolve?url=https://github.com/cocktailpeanut/kart-wm.pinokio)
 
 Drive Tux around SuperTuxKart's Lighthouse track. Your computer generates each 128×128 frame from the previous frames and your steering inputs, then streams it to your browser. The launcher includes the published checkpoint and starting drives. You can play without collecting data, training a model, or supplying a ROM. [Kart-WM](https://github.com/aliabbaspanju/kart-wm) · [Lighthouse model](https://huggingface.co/alipanju/supertuxkart-wm)
