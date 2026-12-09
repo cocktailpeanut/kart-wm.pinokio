@@ -108,6 +108,6 @@ Ali Abbas Panju released the Kart-WM code under MIT and the Lighthouse weights u
 
 Install fetches the Lighthouse soundtrack, “Klabauter Dance” by Chris Leutwyler (Krobonil), from SuperTuxKart and converts it to AAC locally for browser playback. SuperTuxKart lists the recording under the GPL. [Music credits and license](https://svn.code.sf.net/p/supertuxkart/code/stk-assets/music/licenses.txt)
 
-Mario Kart DS courses play “Pure Raceway” by MintoDog, a loopable original racing theme released under CC0. The MP3 ships with the launcher for offline playback. To use your own course music, place a file such as `app/kart-wm/roms/yoshi_falls_music.m4a` in the upstream checkout and start that race again. The other course IDs are `moo_moo_farm`, `waluigi_pinball`, and `delfino_square`. [Track and license](https://opengameart.org/content/pure-raceway)
+Mario Kart DS courses loop the *Super Mario Kart* (SNES) title-screen recording by default. To use your own course music, place a file such as `app/kart-wm/roms/yoshi_falls_music.m4a` in the upstream checkout and start that race again. The other course IDs are `moo_moo_farm`, `waluigi_pinball`, and `delfino_square`.
 
 The author publishes the Mario Kart DS checkpoints for non-commercial research and educational fan use. Each course bundle includes model weights, normalization statistics, and encoded start-line frames. [Model card and terms](https://huggingface.co/alipanju/kart-wm)

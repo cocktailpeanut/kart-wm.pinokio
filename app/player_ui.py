@@ -74,7 +74,7 @@ def create_app(args, start_game):
             return "music.m4a" if lighthouse_music.is_file() else None
         if (Path("roms") / f"{course}_music.m4a").is_file():
             return f"music/{course}.m4a"
-        return "music/pure-raceway.mp3"
+        return "music/super-mario-kart-title-screen.mp3"
 
     async def catalog(request):
         models = {key: dict(game=game, courses=courses, karts=karts, label=label,
@@ -161,8 +161,8 @@ def create_app(args, start_game):
 
     app.router.add_get("/music.m4a", soundtrack)
     app.router.add_get("/music/{course}.m4a", soundtrack)
-    app.router.add_get("/music/pure-raceway.mp3", lambda request:
-                       web.FileResponse(APP.parent / "media/pure-raceway.mp3", headers={"Content-Type": "audio/mpeg"}))
+    app.router.add_get("/music/super-mario-kart-title-screen.mp3", lambda request:
+                       web.FileResponse(APP.parent / "media/super-mario-kart-title-screen.mp3", headers={"Content-Type": "audio/mpeg"}))
     app.router.add_get("/api/options", catalog)
     app.router.add_post("/api/race", configure)
     app.router.add_get("/ws", socket)
