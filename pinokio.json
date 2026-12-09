@@ -1,10 +1,10 @@
 {
   "title": "Kart-WM",
-  "description": "Drive the SuperTuxKart Lighthouse track in your browser. A local world model generates each frame on Apple Silicon, NVIDIA GPUs, or CPU.",
+  "description": "Play SuperTuxKart and Mario Kart DS with local world models. Choose your game, course, kart, and quality in one browser player.",
   "icon": "icon.jpg",
   "links": [
     { "title": "Kart-WM source", "value": "https://github.com/aliabbaspanju/kart-wm" },
-    { "title": "Lighthouse model", "value": "https://huggingface.co/alipanju/supertuxkart-wm" },
+    { "title": "Kart-WM models", "value": "https://huggingface.co/alipanju/kart-wm" },
     { "title": "Request decoder access", "value": "https://huggingface.co/black-forest-labs/FLUX.1-schnell" }
   ]
 }

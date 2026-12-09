@@ -1,4 +1,4 @@
-"""Play the released Kart-WM Lighthouse model with CUDA, Apple Metal, or a CPU."""
+"""Play the released Kart-WM models with CUDA, Apple Metal, or a CPU."""
 
 import argparse
 import gc
@@ -19,7 +19,7 @@ from game_wms.encode import from_vae_output
 from game_wms.model import build_model
 from game_wms.sample import generate
 from game_wms.tuxkart.game import Game as UpstreamGame, N_CONTEXT
-from game_wms.tuxkart.web import Server
+from game_wms.mkds.karts import KARTS
 
 
 def choose_device(requested):
@@ -36,12 +36,12 @@ def load_game(args, device):
     steps = args.steps or 2
     window = args.window or 4
     print(f"Loading Kart-WM on {device} ({window} frame window, {steps} denoising steps).", flush=True)
-    game = Game(args.ckpt, args.data, args.vae, device, steps, window, args.start)
+    game = Game(args.ckpt, args.data, args.vae, device, steps, window, args.start, getattr(args, "grid", None))
     game.restart()
     frame = game.step([0] * game.n_keys)  # Expose device errors before reporting readiness.
     if args.check:
         if frame.shape != (128, 128, 3) or frame.max() == frame.min():
-            raise ValueError("The Lighthouse model did not generate a usable 128×128 RGB frame.")
+            raise ValueError("The model did not generate a usable 128×128 RGB frame.")
         print(f"Generated a {frame.shape[1]}×{frame.shape[0]} RGB frame on {device}.", flush=True)
     return game
 
@@ -66,7 +66,7 @@ def start_game(args):
 
 
 class Game(UpstreamGame):
-    def __init__(self, ckpt, data, vae, device, steps, window, start="anywhere"):
+    def __init__(self, ckpt, data, vae, device, steps, window, start="anywhere", grid=None):
         self.device = device
         self.dtype = torch.float32
         if device.type == "mps" or device.type == "cuda":
@@ -76,7 +76,7 @@ class Game(UpstreamGame):
 
         # Map the checkpoint and construct the network without a second set of weights.
         checkpoint = torch.load(ckpt, map_location="cpu", weights_only=True, mmap=True)
-        shape = checkpoint["args"]
+        shape = checkpoint["shape" if grid else "args"]
         with torch.device("meta"):
             self.model = build_model(shape["preset"], max_frames=shape["clip_len"],
                                      latent_size=shape.get("latent_size", 16),
@@ -93,15 +93,26 @@ class Game(UpstreamGame):
         self.vae = decoders[decoder_class].from_pretrained(vae, torch_dtype=self.dtype, local_files_only=True)
         del self.vae.encoder  # Gameplay only decodes latents.
         self.vae.to(device).eval()
-        stats = LatentStats(shape["stats"]) if shape.get("stats") else None
-        self.val = ClipDataset(data, "val", clip_len=N_CONTEXT + 1, stats=stats)
-        self.mean = self.val.stats.mean.to(device)
-        self.std = self.val.stats.std.to(device)
-        self.n_keys = self.val.actions.shape[-1]
-        self.starts = self.find_starts(data, start)
-        if not len(self.starts):
-            raise ValueError("No suitable starting frames in the validation data.")
-        self.rng = np.random.default_rng()
+        self.grid_frames = None
+        self.kart_index = None
+        if grid:
+            stats = LatentStats(data / "stats.json")
+            starts = torch.load(data / "starts.pt", map_location="cpu", weights_only=True)
+            self.grid_frames = starts[grid].to(device, torch.float32)
+            self.n_keys = int(shape["n_actions"])
+            if shape.get("n_karts"):
+                self.kart_index = torch.tensor([KARTS.index(grid.split(".")[1])], device=device)
+        else:
+            stats = LatentStats(shape["stats"]) if shape.get("stats") else None
+            self.val = ClipDataset(data, "val", clip_len=N_CONTEXT + 1, stats=stats)
+            stats = self.val.stats
+            self.n_keys = self.val.actions.shape[-1]
+            self.starts = self.find_starts(data, start)
+            if not len(self.starts):
+                raise ValueError("No suitable starting frames in the validation data.")
+            self.rng = np.random.default_rng()
+        self.mean = stats.mean.to(device)
+        self.std = stats.std.to(device)
         self.steps, self.guidance = steps, 1.0
         self.window = min(window, self.model.max_frames)
 
@@ -114,6 +125,10 @@ class Game(UpstreamGame):
 
     @torch.inference_mode()
     def restart(self):
+        if self.grid_frames is not None:
+            self.frames = self.grid_frames[-(self.window - 1):].unsqueeze(0)
+            self.keys = self.frames.new_zeros(1, self.frames.shape[1], self.n_keys)
+            return self.decode(self.frames[:, -1])
         s = int(self.rng.choice(self.starts)) + N_CONTEXT
         first = s - self.window + 1
         latent = torch.from_numpy(self.val.latents[first:s].astype(np.float32)).to(self.device)
@@ -130,7 +145,7 @@ class Game(UpstreamGame):
         with precision:
             # Upstream prefill computes each past frame's keys/values once per generated frame.
             frames = generate(self.model, self.frames, actions, 1, steps=self.steps,
-                              window=self.window, guidance=self.guidance, cache=True)
+                              window=self.window, guidance=self.guidance, cache=True, kart=self.kart_index)
         self.frames, self.keys = frames[:, 1:], actions[:, 1:]
         return self.decode(frames[:, -1])
 
@@ -148,18 +163,11 @@ def main():
     parser.add_argument("--check", action="store_true", help="generate one frame and exit")
     args = parser.parse_args()
 
-    game = start_game(args)
     if args.check:
+        start_game(args)
         return
-    server = Server(game)
-    app = web.Application()
-    app.router.add_get("/", server.page)
-    app.router.add_get("/ws", server.socket)
-    music = Path("data/web_cache/klabauter_dance.m4a")
-    if music.is_file():
-        app.router.add_get("/music.m4a", lambda request: web.FileResponse(music, headers={"Content-Type": "audio/mp4"}))
-    icon = Path(__file__).resolve().parent.parent / "icon.jpg"
-    app.router.add_get("/favicon.ico", lambda request: web.FileResponse(icon))
+    from player_ui import create_app
+    app = create_app(args, start_game)
     web.run_app(app, host="127.0.0.1", port=args.port)
 
 

@@ -26,9 +26,7 @@ module.exports = {
       return menu
     }
     return [
-      { default: true, icon: "fa-solid fa-play", text: "Start · Fast", href: "start.js" },
-      { icon: "fa-solid fa-gauge-high", text: "Start · Balanced", href: "start.js", params: { preset: "balanced" } },
-      { icon: "fa-solid fa-image", text: "Start · Original decoder", href: "start.js", params: { preset: "original" } },
+      { default: true, icon: "fa-solid fa-play", text: "Start", href: "start.js" },
       { icon: "fa-solid fa-rotate", text: "Update", href: "update.js" },
       install, reset
     ]

@@ -29,9 +29,12 @@ module.exports = {
   }, {
     method: "hf.download",
     params: {
-      _: ["alipanju/supertuxkart-wm"],
+      _: [
+        "alipanju/supertuxkart-wm", "ckpt.pt", "data/stats.json",
+        "data/val/actions.npy", "data/val/episode_start.npy", "data/val/lap_distance.npy",
+        "data/val/latents.npy", "data/val/mode.npy", "data/val/track_offset.npy"
+      ],
       revision: "f927937479522e8a169e042b879b819b74ea73d9",
-      exclude: "media/*",
       "local-dir": "app/kart-wm/hf/supertuxkart-wm"
     }
   }, {

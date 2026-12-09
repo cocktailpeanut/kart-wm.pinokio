@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kart-WM · Local player</title><link rel="icon" href="favicon.ico"><link rel="stylesheet" href="player.css">
+<script src="player.js" defer></script></head><body>
+<header><h1>Kart-WM</h1><span id="connection">Local player</span></header>
+<main>
+<section class="play" aria-label="Race">
+<div class="screen" id="screen">
+  <img src="preview.webp" id="preview" alt="SuperTuxKart gameplay at Lighthouse">
+  <span id="caption">Lighthouse · gameplay preview</span>
+  <canvas id="c" width="512" height="512" tabindex="0" aria-label="Race view. Use arrow keys to drive." hidden></canvas>
+  <div class="pad" aria-hidden="true" hidden>
+    <span id="k0">↑</span><span id="k1">↓</span><span id="k2">←</span><span id="k3">→</span>
+    <span id="k4">Drift</span><span id="k5">Nitro</span>
+  </div>
+  <div class="recdot" id="recdot" hidden>● REC <span id="rectime">0:00</span></div>
+</div>
+<div id="tools" hidden>
+  <div class="bar"><b id="fps">0.0</b> fps <span>Steps <button data-cmd="steps-" aria-label="Fewer steps">−</button> <b id="steps">2</b> <button data-cmd="steps+" aria-label="More steps">+</button></span>
+  <span>Guidance <button data-cmd="guidance-" aria-label="Less guidance">−</button> <b id="guid">1.0</b> <button data-cmd="guidance+" aria-label="More guidance">+</button></span>
+  <button id="music" hidden>Music</button><button id="rec">● Rec</button><button data-cmd="restart">Restart</button></div>
+  <div class="touch"><div class="dpad" id="dpad"><button data-key="2" aria-label="Steer left">←</button><button data-key="3" aria-label="Steer right">→</button></div>
+  <div class="face"><button data-key="0">Gas</button><button data-key="1">Brake</button><button data-key="4">Drift</button><button data-key="5">Nitro</button></div></div>
+  <p class="help">Hold ↑ to accelerate · ← / → to steer · Space to drift · <span id="action">N for nitro</span> · Backspace to restart</p>
+</div>
+</section>
+<form id="setup">
+<h2>Race setup</h2>
+<fieldset id="fields" disabled>
+<label>Game<select id="game"><option value="stk">SuperTuxKart</option><option value="mkds">Mario Kart DS</option></select></label>
+<label>Course<select id="course"></select></label>
+<label>Model<select id="model"></select></label>
+<label>Kart<select id="kart"></select></label>
+<label>Quality<select id="preset"><option value="fast">Fast</option><option value="balanced">Balanced</option><option value="original">Original decoder</option></select></label>
+<p id="description"></p>
+<label id="auth" hidden>Hugging Face read token<input id="token" type="password" autocomplete="off"><a href="https://huggingface.co/black-forest-labs/FLUX.1-schnell" target="_blank" rel="noreferrer">Request decoder access ↗</a></label>
+<button id="apply" type="submit">Start race</button>
+</fieldset>
+<p id="status" role="status" aria-live="polite"></p>
+</form></main>
+</body></html>
